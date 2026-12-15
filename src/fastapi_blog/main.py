@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 import models
 from database import Base, engine, get_db
-from schemas import PostCreate, PostResponse
+from schemas import PostCreate, PostResponse, UserCreate, UserResponse
 
 from typing import Annotated
 
@@ -74,10 +74,20 @@ def create_user(user: UserCreate, db: Annotated[Session, Depends(get_db())]):
     if existing_email:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Username already exists"
+            detail="Email already exists"
         )
 
     # create new user
+    new_user = models.User(
+        username=user.username,
+        email=user.email,
+    )
+
+    db.add(new_user)    # stages insert
+    db.commit()          # executes and saves to db
+    db.refresh(new_user)    # reloads object from db
+
+    return new_user
 
 
 @app.get("/api/posts", response_model=list[PostResponse])
