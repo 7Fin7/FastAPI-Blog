@@ -20,7 +20,10 @@ class User(Base):
     )
 
     # One-to-many relationship
-    posts: Mapped[list[Post]] = relationship(back_populates="author")
+    posts: Mapped[list[Post]] = relationship(
+        back_populates="author",
+        cascade="all, delete-orphan"    # when user deleted, delete all posts too
+    )
 
     @property
     def image_path(self) -> str:
